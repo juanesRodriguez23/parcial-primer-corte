@@ -1,0 +1,104 @@
+%{
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+void yyerror(const char *s);
+int yylex(void);
+
+double calcular_raiz_newton(double x);
+%}
+
+%union {
+    double num;
+}
+
+%token <num> NUMERO
+%token SQRT
+%token FIN
+
+%type <num> expresion
+
+%left '+' '-'
+%left '*' '/'
+%right SQRT
+
+%%
+
+entrada: /* vacío */
+       | entrada linea
+       ;
+
+linea: expresion FIN { printf("Resultado: %f\n", $1); }
+     | FIN
+     | error FIN { yyerror("Error de sintaxis"); }
+     ;
+
+expresion: NUMERO                      { $$ = $1; }
+         | expresion '+' expresion      { $$ = $1 + $3; }
+         | expresion '-' expresion      { $$ = $1 - $3; }
+         | expresion '*' expresion      { $$ = $1 * $3; }
+         | expresion '/' expresion      { 
+             if($3 == 0) {
+                 yyerror("División por cero");
+                 $$ = 0;
+             } else {
+                 $$ = $1 / $3;
+             }
+         }
+         | SQRT expresion               { $$ = calcular_raiz_newton($2); }
+         | '(' expresion ')'            { $$ = $2; }
+         ;
+
+%%
+
+double calcular_raiz_newton(double x) {
+    if (x < 0) {
+        yyerror("No se puede calcular raíz cuadrada de número negativo");
+        return 0;
+    }
+    if (x == 0) return 0;
+    
+    double tolerancia = 1e-10;
+    double r = x;  // valor inicial
+    
+    // Método de Newton-Raphson: r_{n+1} = (r_n + x/r_n)/2
+    while (1) {
+        double r_siguiente = (r + x / r) / 2;
+        if (fabs(r_siguiente - r) < tolerancia)
+            break;
+        r = r_siguiente;
+    }
+    
+    return r;
+}
+
+void yyerror(const char *s) {
+    fprintf(stderr, "Error: %s\n", s);
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        fprintf(stderr, "Uso: %s <archivo_entrada>\n", argv[0]);
+        return 1;
+    }
+    
+    FILE *input = fopen(argv[1], "r");
+    if (!input) {
+        fprintf(stderr, "Error al abrir archivo: %s\n", argv[1]);
+        return 1;
+    }
+    
+    extern FILE *yyin;
+    yyin = input;
+    
+    printf("Calculadora de raíz cuadrada (Método Newton-Raphson)\n");
+    printf("Operaciones soportadas: +, -, *, /, sqrt, números reales\n");
+    printf("Resultados:\n");
+    printf("----------------\n");
+    
+    yyparse();
+    
+    fclose(input);
+    return 0;
+}

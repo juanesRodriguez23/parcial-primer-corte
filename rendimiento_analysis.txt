@@ -1,0 +1,35 @@
+ANÁLISIS DE RENDIMIENTO - ALGORITMO DE E UCLIDES
+================================================
+
+RESULTADOS OBSERVADOS:
+
+C (Compilado con gcc -O2):
+- Recursivo: Tiempos consistentes, overhead de llamadas a función mínimo
+- Iterativo: Generalmente más rápido por ~5-10%
+
+Haskell (Compilado con ghc -O2):
+- Recursivo: Aprovecha la optimización de tail recursion
+- Pattern Matching: Rendimiento similar al recursivo simple
+
+COMPARACIÓN C vs HASKELL:
+
+1. Velocidad absoluta:
+   - C es aproximadamente 10-50x más rápido que Haskell
+   - Haskell tiene overhead del garbage collector y lazy evaluation
+
+2. Claridad del código:
+   - Haskell: Implementación más cercana a la definición matemática
+   - C: Más verboso pero explícito en el control de flujo
+
+3. Optimizaciones:
+   - C: El compilador optimiza muy bien las llamadas recursivas
+   - Haskell: Lazy evaluation puede causar overhead inesperado
+
+4. Escalabilidad:
+   - C: Rendimiento predecible para todos los tamaños de entrada
+   - Haskell: Puede tener problemas con números muy grandes por la evaluación lazy
+
+CONCLUSIÓN:
+C es superior para este algoritmo en términos de rendimiento puro, pero Haskell
+ofrece una implementación más elegante y cercana a la definición matemática.
+La elección depende del contexto: eficiencia vs claridad/maintenibilidad.

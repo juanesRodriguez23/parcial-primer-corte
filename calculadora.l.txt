@@ -1,0 +1,15 @@
+%option noyywrap
+%{
+#include "calculadora.tab.h"
+#include <stdlib.h>
+%}
+
+%%
+
+[0-9]+(\.[0-9]+)?  { yylval.num = atof(yytext); return NUMERO; }
+"sqrt"             { return SQRT; }
+"\n"               { return FIN; }
+[ \t]              ; /* ignorar espacios */
+.                  { return yytext[0]; }
+
+%%

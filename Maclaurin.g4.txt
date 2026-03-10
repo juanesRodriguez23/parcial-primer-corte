@@ -1,0 +1,35 @@
+grammar Maclaurin;
+
+@header {
+    import java.util.ArrayList;
+    import java.util.List;
+}
+
+program : 'calcular' expr 'terminos' '=' NUMBER 'para' 'x' '=' NUMBER EOF
+        ;
+
+expr returns [List<Double> terms, double result]
+    : 'e^x' 
+      {
+          $terms = new ArrayList<Double>();
+          int n = $NUMBER0.int;
+          double x = $NUMBER1.double;
+          $result = 0.0;
+          
+          for (int i = 0; i < n; i++) {
+              double term = Math.pow(x, i) / factorial(i);
+              $terms.add(term);
+              $result += term;
+          }
+      }
+    ;
+
+NUMBER : [0-9]+ ('.' [0-9]+)? ;
+WS     : [ \t\r\n]+ -> skip ;
+
+fragment factorial(int n) : 
+    long result = 1;
+    for (int i = 2; i <= n; i++) {
+        result *= i;
+    }
+    return result;
